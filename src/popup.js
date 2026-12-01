@@ -1,5 +1,5 @@
 /*
- * Ad Skip — панель управления (Rutube и Дзен).
+ * Ad Skip — панель управления (Rutube, Дзен и VK Видео).
  */
 'use strict';
 
@@ -13,7 +13,8 @@ const DEFAULT_SETTINGS = {
 
 const RUTUBE_RE = /^https:\/\/(?:[^/]+\.)?rutube\.ru\//i;
 const DZEN_RE = /^https:\/\/(?:[^/]+\.)?dzen\.ru\//i;
-const SITE_RE = new RegExp(`${RUTUBE_RE.source}|${DZEN_RE.source}`, 'i');
+const VK_RE = /^https:\/\/(?:[^/]+\.)?vkvideo\.ru\//i;
+const SITE_RE = new RegExp(`${RUTUBE_RE.source}|${DZEN_RE.source}|${VK_RE.source}`, 'i');
 
 const el = {
     blocked: document.getElementById('blockedCount'),
@@ -103,16 +104,19 @@ async function refreshTabState() {
     const tab = await getActiveTab();
 
     if (!tab || !tab.url || !SITE_RE.test(tab.url)) {
-        showState('Откройте видео на rutube.ru или dzen.ru, чтобы увидеть статистику.', true);
+        showState('Откройте видео на rutube.ru, dzen.ru или vkvideo.ru, чтобы увидеть статистику.', true);
         setStats(null);
         el.reload.disabled = true;
         return;
     }
 
     el.reload.disabled = false;
+    const isVk = VK_RE.test(tab.url);
     el.subtitle.textContent = isDzen(tab.url)
         ? 'Дзен: баннеры поверх видео скрываются, вставки ускоряются'
-        : 'Реклама в видео вырезается до запуска плеера';
+        : isVk
+            ? 'VK Видео: рекламные ролики ускоряются и пропускаются'
+            : 'Реклама в видео вырезается до запуска плеера';
 
     try {
         const response = await chrome.tabs.sendMessage(tab.id, { type: 'get-state' }, { frameId: 0 });
@@ -144,6 +148,16 @@ async function refreshTabState() {
                 showState('Сработал запасной режим ускорения рекламы.', false);
             } else {
                 showState('Скрипт активен. Рекламных баннеров на видео пока не было.', false);
+            }
+            return;
+        }
+
+        if (VK_RE.test(tab.url)) {
+            const skipped = Number(response.stats.skipButtonsClicked) || 0;
+            if (skipped > 0 || response.stats.fallbackSessions > 0) {
+                showState(`VK: реклама ускорена и пропущена ${skipped} раз(а).`, false);
+            } else {
+                showState('VK: скрипт активен. Рекламных роликов пока не встречалось.', false);
             }
             return;
         }

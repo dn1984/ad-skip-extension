@@ -27,7 +27,19 @@
     max-height: 0 !important;
 }
 
-/* ------------------------------------------------------------------ Дзен -- */
+/* ------------------------------------------------------------------ VK -- */
+
+/*
+ * Рекламные оверлеи в плеере VK Видео (vkvideo.ru/video_ext.php в iframe).
+ * Плеер использует Shadow DOM, поэтому CSS-файл скрывает только то, что
+ * прорывается в обычный document или помечается хуком data-ad-skip-hidden.
+ * Основную работу делает src/vk-hook.js через deepQueryAll в Shadow DOM.
+ */
+[data-ad-skip-hidden="1"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 
 /*
  * Наложенный баннер в правом нижнем углу плеера.

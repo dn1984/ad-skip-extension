@@ -18,6 +18,9 @@
     const IS_DZEN = /(^|\.)dzen\.ru$/i.test(window.location.hostname) ||
         /(^|\.)zen\.yandex\.ru$/i.test(window.location.hostname);
 
+    const IS_VK = /(^|\.)vkvideo\.ru$/i.test(window.location.hostname) ||
+        /(^|\.)vk\.com$/i.test(window.location.hostname);
+
     const ORIGIN = window.location.origin;
     const IS_TOP_FRAME = (() => {
         try {
@@ -118,7 +121,11 @@
 
         try {
             const script = document.createElement('script');
-            script.src = chrome.runtime.getURL(IS_DZEN ? 'src/dzen-hook.js' : 'src/page-hook.js');
+            let hook;
+            if (IS_DZEN) hook = 'src/dzen-hook.js';
+            else if (IS_VK) hook = 'src/vk-hook.js';
+            else hook = 'src/page-hook.js';
+            script.src = chrome.runtime.getURL(hook);
             script.async = false;
             script.onload = () => script.remove();
             script.onerror = () => script.remove();

@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Ad Skip — Rutube и Дзен",
-  "version": "1.1.0",
-  "description": "Убирает рекламу в видео Rutube и Дзена: вставки в плеере и наложенные баннеры поверх видео.",
+  "name": "Ad Skip — Rutube, Дзен и VK Видео",
+  "version": "1.2.0",
+  "description": "Убирает рекламу в видео Rutube, Дзена и VK Видео: вставки в плеере, наложенные баннеры, рекламные ролики.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "activeTab"],
   "background": {
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_title": "Ad Skip — Rutube и Дзен",
+    "default_title": "Ad Skip — Rutube, Дзен и VK",
     "default_popup": "src/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -50,16 +50,43 @@
       "css": ["src/hide-ads.css"],
       "run_at": "document_start",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://vkvideo.ru/*",
+        "https://*.vkvideo.ru/*",
+        "https://vk.com/video_ext.php*",
+        "https://vk.ru/video_ext.php*"
+      ],
+      "js": ["src/vk-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://vkvideo.ru/*",
+        "https://*.vkvideo.ru/*",
+        "https://vk.com/video_ext.php*",
+        "https://vk.ru/video_ext.php*"
+      ],
+      "js": ["src/bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["src/page-hook.js", "src/dzen-hook.js"],
+      "resources": ["src/page-hook.js", "src/dzen-hook.js", "src/vk-hook.js"],
       "matches": [
         "https://rutube.ru/*",
         "https://*.rutube.ru/*",
         "https://dzen.ru/*",
-        "https://*.dzen.ru/*"
+        "https://*.dzen.ru/*",
+        "https://vkvideo.ru/*",
+        "https://*.vkvideo.ru/*",
+        "https://vk.com/*",
+        "https://vk.ru/*"
       ]
     }
   ]
